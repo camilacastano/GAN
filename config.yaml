@@ -1,0 +1,39 @@
+# Shared settings: every run uses the same networks, optimiser and budget.
+# Only the loss and the R1 penalty change between runs.
+defaults:
+  data: data/mnist.npz        # MNIST packed as npz (28x28 padded to 32x32 at load time)
+  featnet: featnet.pt         # MNIST classifier used as the metric feature extractor
+  out_root: runs
+  seed: 0
+  threads: 1
+
+  z_dim: 64
+  g_ch: 32                    # base channels (DCGAN uses 64; halved to fit a CPU budget)
+  d_ch: 32
+  init: default               # 'dcgan' = N(0,0.02) init; collapses instantly with a BN-free D (see note)
+  batch: 64
+  lr_g: 0.0002
+  lr_d: 0.0002
+  betas: [0.5, 0.999]         # DCGAN Adam settings
+
+  epochs: 20                  # one "epoch" = iters_per_epoch steps (not a full data pass)
+  iters_per_epoch: 300        # 300 x 64 = 19,200 images per epoch
+  log_every: 25               # average losses over this many iterations
+  n_eval: 2000                # samples used for FD / precision / recall
+
+  loss: ns
+  r1_gamma: 0.0               # 0 = no R1
+  r1_every: 4                 # lazy R1 (penalty applied every 4 D steps, scaled x4)
+
+runs:
+  ns:        {loss: ns,    r1_gamma: 0.0}
+  hinge:     {loss: hinge, r1_gamma: 0.0}
+  hinge_r1:  {loss: hinge, r1_gamma: 10.0}
+  ns_r1:     {loss: ns,    r1_gamma: 10.0}
+
+  # "Stress" regime: identical, except the DCGAN N(0, 0.02) weight init.
+  # With a BatchNorm-free discriminator this makes vanilla training collapse early.
+  ns_stress:        {loss: ns,    r1_gamma: 0.0,  init: dcgan}
+  hinge_stress:     {loss: hinge, r1_gamma: 0.0,  init: dcgan}
+  hinge_r1_stress:  {loss: hinge, r1_gamma: 10.0, init: dcgan}
+  ns_r1_stress:     {loss: ns,    r1_gamma: 10.0, init: dcgan}

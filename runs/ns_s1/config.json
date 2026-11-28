@@ -1,0 +1,27 @@
+{
+  "data": "data/mnist.npz",
+  "featnet": "featnet.pt",
+  "out_root": "runs",
+  "seed": 1,
+  "threads": 1,
+  "z_dim": 64,
+  "g_ch": 32,
+  "d_ch": 32,
+  "init": "default",
+  "batch": 64,
+  "lr_g": 0.0002,
+  "lr_d": 0.0002,
+  "betas": [
+    0.5,
+    0.999
+  ],
+  "epochs": 20,
+  "iters_per_epoch": 300,
+  "log_every": 25,
+  "n_eval": 2000,
+  "loss": "ns",
+  "r1_gamma": 0.0,
+  "r1_every": 4,
+  "run": "ns",
+  "out_dir": "runs/ns_s1"
+}
